@@ -11,9 +11,9 @@ const ProjectInfoCard = ({
   project,
 }) => {
   return (
-    <div className="rounded-3xl border border-white/10 bg-[#111827] p-6">
+    <div className="rounded-3xl border border-[#EBE4D8] bg-white p-8 shadow-sm">
 
-      <h2 className="mb-6 text-xl font-semibold text-white">
+      <h2 className="mb-6 text-xl font-serif text-gray-900">
         Project Information
       </h2>
 
@@ -62,22 +62,19 @@ const InfoItem = ({
 }) => (
   <div className="flex items-center gap-4">
 
-    <div className="rounded-xl bg-indigo-500/15 p-3">
+    <div className="rounded-2xl bg-[#556B42]/10 p-3.5 text-[#556B42]">
 
-      <Icon
-        size={20}
-        className="text-indigo-400"
-      />
+      <Icon size={20} />
 
     </div>
 
     <div>
 
-      <p className="text-sm text-gray-400">
+      <p className="text-sm text-gray-500">
         {label}
       </p>
 
-      <p className="font-medium text-white">
+      <p className="font-medium text-gray-900">
         {value}
       </p>
 

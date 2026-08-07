@@ -90,7 +90,7 @@ const ProjectDetailsPage = () => {
 
       <button
         onClick={() => navigate("/projects")}
-        className="mb-6 flex items-center gap-2 text-gray-400 transition hover:text-white"
+        className="mb-6 flex items-center gap-2 text-sm font-medium text-gray-600 transition hover:text-[#556B42]"
       >
         <ArrowLeft size={18} />
 

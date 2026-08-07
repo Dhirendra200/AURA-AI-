@@ -1,120 +1,37 @@
-import { useEffect } from "react";
-import { Plus, FolderKanban } from "lucide-react";
+import DashboardLayout from "../../layouts/DashboardLayout";
+import ProjectForm from "../../features/project/components/ProjectForm";
+import useProjects from "../../features/project/hooks/useProjects";
 import { useNavigate } from "react-router-dom";
 
-import DashboardLayout from "../../layouts/DashboardLayout";
-
-import Loader from "../../components/ui/Loader";
-import EmptyState from "../../components/ui/EmptyState";
-
-import useProjects from "../../features/project/hooks/useProjects";
-
-import ProjectGrid from "../../features/project/components/ProjectGrid";
-
-const ProjectsPage = () => {
+const CreateProjectPage = () => {
   const navigate = useNavigate();
+  const { createProject } = useProjects();
 
-  const {
-    projects,
-    loading,
-    error,
-    fetchProjects,
-  } = useProjects();
-
-  useEffect(() => {
-    fetchProjects();
-  }, [fetchProjects]);
-
-  // ==========================================
-  // Loading State
-  // ==========================================
-
-  if (loading) {
-    return (
-      <DashboardLayout>
-        <Loader text="Loading projects..." />
-      </DashboardLayout>
-    );
-  }
-
-  // ==========================================
-  // Error State
-  // ==========================================
-
-  if (error) {
-    return (
-      <DashboardLayout>
-        <EmptyState
-          icon={FolderKanban}
-          title="Unable to Load Projects"
-          description={error}
-          buttonText="Retry"
-          onAction={fetchProjects}
-        />
-      </DashboardLayout>
-    );
-  }
-
-  // ==========================================
-  // Empty State
-  // ==========================================
-
-  if (!projects?.length) {
-    return (
-      <DashboardLayout>
-        <EmptyState
-          icon={FolderKanban}
-          title="No Projects Yet"
-          description="Create your first interior design project to get started."
-          buttonText="Create Project"
-          onAction={() =>
-            navigate("/projects/create")
-          }
-        />
-      </DashboardLayout>
-    );
-  }
-
-  // ==========================================
-  // UI
-  // ==========================================
+  const handleFormSubmit = async (formData) => {
+    try {
+      await createProject(formData);
+      navigate("/projects");
+    } catch (err) {
+      console.error("Failed to create project:", err);
+    }
+  };
 
   return (
     <DashboardLayout>
-      {/* Header */}
-
-      <div className="mb-8 flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-
-        <div>
-          <h1 className="text-4xl font-bold text-white">
-            Projects
+      <div className="mx-auto max-w-4xl bg-white p-8 rounded-3xl border border-[#EBE4D8] shadow-sm">
+        <div className="mb-8">
+          <h1 className="text-3xl font-serif text-gray-900">
+            Create New Project
           </h1>
-
-          <p className="mt-2 text-gray-400">
-            Manage and organize all your interior design projects.
+          <p className="mt-2 text-sm text-gray-500">
+            Set up your interior design project and start your AI-powered design journey.
           </p>
         </div>
 
-        <button
-          onClick={() =>
-            navigate("/projects/create")
-          }
-          className="flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 font-medium text-white transition-all duration-300 hover:bg-indigo-700"
-        >
-          <Plus size={18} />
-
-          Create Project
-        </button>
-
+        <ProjectForm onSubmit={handleFormSubmit} />
       </div>
-
-      {/* Projects Grid */}
-
-      <ProjectGrid
-        projects={projects}
-      />
     </DashboardLayout>
   );
 };
 
-export default ProjectsPage;
+export default CreateProjectPage;

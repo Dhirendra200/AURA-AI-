@@ -1,21 +1,31 @@
 import Room from "../models/Room.js";
 import Project from "../models/Project.js";
 
-import uploadToCloudinary from "../services/cloudinaryService.js";
+import {
+  uploadToCloudinary,
+  deleteFromCloudinary,
+} from "../services/cloudinaryService.js";
 
 import asyncHandler from "../middleware/asyncHandler.js";
-
 import { getIO } from "../socket/socketServer.js";
 
 // ======================================================
 // @desc    Upload Room Image
-// @route   POST /api/images/:roomId
+// @route   POST /api/images/upload/:roomId
 // @access  Private
 // ======================================================
 
 export const uploadRoomImage = asyncHandler(async (req, res) => {
-
   const { roomId } = req.params;
+
+  // =====================================
+  // Validate Uploaded File
+  // =====================================
+
+  if (!req.file) {
+    res.status(400);
+    throw new Error("Please upload an image.");
+  }
 
   // =====================================
   // Find Room
@@ -49,23 +59,12 @@ export const uploadRoomImage = asyncHandler(async (req, res) => {
   }
 
   // =====================================
-  // Validate Uploaded File
-  // =====================================
-
-  if (!req.file) {
-    res.status(400);
-    throw new Error("Please upload an image.");
-  }
-
-  console.log("📤 Uploading image to Cloudinary...");
-
-  // =====================================
-  // Upload Image
+  // Upload Image to Cloudinary
   // =====================================
 
   const result = await uploadToCloudinary(
     req.file.buffer,
-    "aura/rooms"
+    "aura/rooms",
   );
 
   // =====================================
@@ -80,8 +79,6 @@ export const uploadRoomImage = asyncHandler(async (req, res) => {
 
   await room.save();
 
-  console.log("✅ Image Uploaded Successfully");
-
   // =====================================
   // Socket Event
   // =====================================
@@ -91,9 +88,8 @@ export const uploadRoomImage = asyncHandler(async (req, res) => {
   if (io) {
     io.emit("image-uploaded", {
       roomId: room._id,
-      imageUrl: result.secure_url,
+      image: room.images.at(-1),
       status: "completed",
-      message: "Room image uploaded successfully.",
     });
   }
 
@@ -101,59 +97,116 @@ export const uploadRoomImage = asyncHandler(async (req, res) => {
   // Response
   // =====================================
 
-  return res.status(200).json({
+  res.status(201).json({
     success: true,
     message: "Image uploaded successfully.",
     image: room.images.at(-1),
   });
-
 });
+
+// ======================================================
+// @desc    Get All Room Images
+// @route   GET /api/images/:roomId
+// @access  Private
+// ======================================================
 
 export const getRoomImages = asyncHandler(async (req, res) => {
+  const { roomId } = req.params;
 
-    const { roomId } = req.params;
+  const room = await Room.findById(roomId);
 
-    const room = await Room.findById(roomId);
+  if (!room) {
+    res.status(404);
+    throw new Error("Room not found.");
+  }
 
-    if (!room) {
-        res.status(404);
-        throw new Error("Room not found.");
-    }
+  const project = await Project.findById(room.project);
 
-    res.status(200).json({
-        success: true,
-        images: room.images
-    });
+  if (!project) {
+    res.status(404);
+    throw new Error("Project not found.");
+  }
 
+  if (project.user.toString() !== req.user._id.toString()) {
+    res.status(403);
+    throw new Error("Access denied.");
+  }
+
+  res.status(200).json({
+    success: true,
+    count: room.images.length,
+    images: room.images,
+  });
 });
 
+// ======================================================
+// @desc    Delete Room Image
+// @route   DELETE /api/images/:roomId/:imageId
+// @access  Private
+// ======================================================
+
 export const deleteRoomImage = asyncHandler(async (req, res) => {
+  const { roomId, imageId } = req.params;
 
-    const { roomId, imageId } = req.params;
+  const room = await Room.findById(roomId);
 
-    const room = await Room.findById(roomId);
+  if (!room) {
+    res.status(404);
+    throw new Error("Room not found.");
+  }
 
-    if (!room) {
-        res.status(404);
-        throw new Error("Room not found.");
-    }
+  const project = await Project.findById(room.project);
 
-    const image = room.images.id(imageId);
+  if (!project) {
+    res.status(404);
+    throw new Error("Project not found.");
+  }
 
-    if (!image) {
-        res.status(404);
-        throw new Error("Image not found.");
-    }
+  if (project.user.toString() !== req.user._id.toString()) {
+    res.status(403);
+    throw new Error("Access denied.");
+  }
 
-    await cloudinary.uploader.destroy(image.publicId);
+  const image = room.images.id(imageId);
 
-    room.images.pull(imageId);
+  if (!image) {
+    res.status(404);
+    throw new Error("Image not found.");
+  }
 
-    await room.save();
+  // =====================================
+  // Delete from Cloudinary
+  // =====================================
 
-    res.status(200).json({
-        success: true,
-        message: "Image deleted successfully."
+  await deleteFromCloudinary(image.publicId);
+
+  // =====================================
+  // Remove from MongoDB
+  // =====================================
+
+  room.images.pull(imageId);
+
+  await room.save();
+
+  // =====================================
+  // Socket Event
+  // =====================================
+
+  const io = getIO();
+
+  if (io) {
+    io.emit("image-deleted", {
+      roomId,
+      imageId,
     });
+  }
 
+  // =====================================
+  // Response
+  // =====================================
+
+  res.status(200).json({
+    success: true,
+    message: "Image deleted successfully.",
+  });
 });

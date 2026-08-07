@@ -7,14 +7,14 @@ import {
   setProjects,
   setSelectedProject,
   addProject,
-  updateProject,
-  deleteProject,
+  updateProject as updateProjectSlice,
+  deleteProject as deleteProjectSlice,
 } from "../slice/projectSlice";
 
 import {
   getProjects,
   getProjectById,
-  createProject,
+  createProject as createProjectApi,
   updateProject as updateProjectApi,
   deleteProject as deleteProjectApi,
 } from "../api/project.api";
@@ -32,7 +32,7 @@ const useProjects = () => {
   const dispatch = useDispatch();
 
   const projectState = useSelector(
-    (state) => state.project,
+    (state) => state.project
   );
 
   // ==========================================
@@ -101,7 +101,7 @@ const useProjects = () => {
         dispatch(projectStart());
 
         const response =
-          await createProject(projectData);
+          await createProjectApi(projectData);
 
         dispatch(
           addProject(response.project),
@@ -143,7 +143,7 @@ const useProjects = () => {
           );
 
         dispatch(
-          updateProject(response.project),
+          updateProjectSlice(response.project),
         );
 
         return response.project;
@@ -174,7 +174,7 @@ const useProjects = () => {
 
         await deleteProjectApi(projectId);
 
-        dispatch(deleteProject(projectId));
+        dispatch(deleteProjectSlice(projectId));
       } catch (error) {
         dispatch(
           projectFailure(
@@ -197,8 +197,12 @@ const useProjects = () => {
     fetchProjects,
     fetchProject,
 
+    // Aliased to match component expectations
+    createProject: createNewProject,
     createNewProject,
+    updateProject: editProject,
     editProject,
+    deleteProject: removeProject,
     removeProject,
   };
 };

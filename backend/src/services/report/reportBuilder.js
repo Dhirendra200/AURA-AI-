@@ -10,88 +10,61 @@ import Room from "../../models/Room.js";
 import { getBudgetCategory } from "../../utils/budgetHelper.js";
 
 export const buildReport = async (roomId) => {
-
     const room = await Room.findById(roomId);
+    if (!room) {
+        throw new Error("Room not found.");
+    }
 
     const project = await Project.findById(room.project);
+    if (!project) {
+        throw new Error("Project not found.");
+    }
 
-    const analysis =
-        await Analysis.findOne({
-            room: roomId,
-        });
+    const analysis = await Analysis.findOne({ room: roomId });
+    if (!analysis) {
+        throw new Error("AI analysis not found for this room. Please run AI Analysis first.");
+    }
 
-    const harmony =
-        await HarmonyReport.findOne({
-            room: roomId,
-        });
+    const harmony = await HarmonyReport.findOne({ room: roomId });
+    if (!harmony) {
+        throw new Error("Harmony report not found for this room. Please complete the harmony check first.");
+    }
 
-    const budget =
-        getBudgetCategory(project.budget);
+    const budget = getBudgetCategory(project.budget);
 
-    const furniture =
-        await Furniture.find({
+    const furniture = await Furniture.find({
+        roomTypes: analysis.roomType,
+        styles: project.interiorStyle,
+        budgets: budget,
+        isRecommended: true
+    });
 
-            roomTypes: analysis.roomType,
+    const colors = await ColorPalette.find({
+        roomTypes: analysis.roomType,
+        style: project.interiorStyle,
+        budgets: budget,
+        isRecommended: true
+    });
 
-            styles: project.interiorStyle,
+    const lighting = await Lighting.find({
+        roomTypes: analysis.roomType,
+        styles: project.interiorStyle,
+        budgets: budget,
+        isRecommended: true
+    });
 
-            budgets: budget,
-
-            isRecommended: true
-
-        });
-
-    const colors =
-        await ColorPalette.find({
-
-            roomTypes: analysis.roomType,
-
-            style: project.interiorStyle,
-
-            budgets: budget,
-
-            isRecommended: true
-
-        });
-
-    const lighting =
-        await Lighting.find({
-
-            roomTypes: analysis.roomType,
-
-            styles: project.interiorStyle,
-
-            budgets: budget,
-
-            isRecommended: true
-
-        });
-
-    const vastu =
-        await VastuKnowledge.find({
-
-            roomType: analysis.roomType
-
-        });
+    const vastu = await VastuKnowledge.find({
+        roomType: analysis.roomType
+    });
 
     return {
-
         room,
-
         project,
-
         analysis,
-
         harmony,
-
         furniture,
-
         colors,
-
         lighting,
-
         vastu
-
     };
-
 };

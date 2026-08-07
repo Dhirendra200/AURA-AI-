@@ -15,19 +15,19 @@ const ProjectHeader = ({ project }) => {
 
   return (
     <>
-      <div className="mb-8 flex flex-col gap-6 rounded-3xl border border-white/10 bg-[#111827] p-8 lg:flex-row lg:items-center lg:justify-between">
+      <div className="mb-8 flex flex-col gap-6 rounded-3xl border border-[#EBE4D8] bg-white p-8 shadow-sm lg:flex-row lg:items-center lg:justify-between">
 
         <div>
           <ProjectStatusBadge
             status={project.status}
           />
 
-          <h1 className="mt-4 text-4xl font-bold text-white">
+          <h1 className="mt-4 text-3xl font-serif text-gray-900">
             {project.projectName}
           </h1>
 
           {project.description && (
-            <p className="mt-3 max-w-3xl text-gray-400">
+            <p className="mt-2 max-w-3xl text-sm text-gray-500">
               {project.description}
             </p>
           )}
@@ -35,29 +35,27 @@ const ProjectHeader = ({ project }) => {
 
         <div className="flex gap-4">
 
-          <Button
-            variant="secondary"
+          <button
             onClick={() =>
               navigate(
                 `/projects/${project._id}/edit`,
               )
             }
+            className="flex items-center gap-2 rounded-xl border border-[#EBE4D8] bg-white px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
           >
-            <Pencil size={18} />
-
+            <Pencil size={18} className="text-gray-500" />
             Edit
-          </Button>
+          </button>
 
-          <Button
-            variant="danger"
+          <button
             onClick={() =>
               setOpenDeleteDialog(true)
             }
+            className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm font-medium text-rose-600 transition hover:bg-rose-100"
           >
             <Trash2 size={18} />
-
             Delete
-          </Button>
+          </button>
 
         </div>
 

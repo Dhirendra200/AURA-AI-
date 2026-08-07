@@ -1,31 +1,31 @@
 export const formatReport = (report) => {
+    if (!report) {
+        throw new Error("Report data is required.");
+    }
 
     return {
+        roomType: 
+            report.analysis?.roomType ?? "N/A",
 
-        roomType:
-            report.analysis.roomType,
+        interiorStyle: 
+            report.project?.interiorStyle ?? "N/A",
 
-        interiorStyle:
-            report.project.interiorStyle,
+        harmonyScore: 
+            report.harmony?.overallScore ?? 0,
 
-        harmonyScore:
-            report.harmony.overallScore,
+        summary: 
+            report.analysis?.aiSummary ?? "No summary available.",
 
-        summary:
-            report.analysis.aiSummary,
+        furniture: 
+            report.furniture ?? [],
 
-        furniture:
-            report.furniture,
+        colors: 
+            report.colors ?? [],
 
-        colors:
-            report.colors,
+        lighting: 
+            report.lighting ?? [],
 
-        lighting:
-            report.lighting,
-
-        vastu:
-            report.vastu
-
+        vastu: 
+            report.vastu ?? {}
     };
-
 };

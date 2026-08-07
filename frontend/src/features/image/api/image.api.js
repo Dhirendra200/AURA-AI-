@@ -28,3 +28,32 @@ export const uploadRoomImage = async (
 
   return data;
 };
+
+// ============================================
+// Get Room Images
+// ============================================
+
+export const getRoomImages = async (
+  roomId,
+) => {
+  const { data } = await api.get(
+    `/images/${roomId}`,
+  );
+
+  return data;
+};
+
+// ============================================
+// Delete Room Image
+// ============================================
+
+export const deleteRoomImage = async (
+  roomId,
+  imageId,
+) => {
+  const { data } = await api.delete(
+    `/images/${roomId}/${imageId}`,
+  );
+
+  return data;
+};
