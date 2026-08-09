@@ -8,6 +8,7 @@ import Project from "../../models/Project.js";
 import Room from "../../models/Room.js";
 
 import { getBudgetCategory } from "../../utils/budgetHelper.js";
+import { calculateHarmony } from "../harmony/harmonyCalculator.js";
 
 export const buildReport = async (roomId) => {
     const room = await Room.findById(roomId);
@@ -25,9 +26,17 @@ export const buildReport = async (roomId) => {
         throw new Error("AI analysis not found for this room. Please run AI Analysis first.");
     }
 
-    const harmony = await HarmonyReport.findOne({ room: roomId });
+    // Auto-generate harmony report if it hasn't been manually checked yet
+    let harmony = await HarmonyReport.findOne({ room: roomId });
     if (!harmony) {
-        throw new Error("Harmony report not found for this room. Please complete the harmony check first.");
+        const harmonyResult = calculateHarmony(analysis);
+        harmony = await HarmonyReport.create({
+            room: room._id,
+            overallScore: harmonyResult.overallScore,
+            scores: harmonyResult.scores,
+            strengths: harmonyResult.strengths,
+            improvements: harmonyResult.improvements,
+        });
     }
 
     const budget = getBudgetCategory(project.budget);

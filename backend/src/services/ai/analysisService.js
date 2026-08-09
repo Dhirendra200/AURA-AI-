@@ -7,19 +7,57 @@ import { parseAIResponse } from "./responseParser.js";
 
 export const analyzeRoom = async (imageUrl) => {
   try {
-    // Download image from Cloudinary
+    console.log("\n========================================");
+    console.log("🤖 Starting Gemini Room Analysis");
+    console.log("========================================");
+
+    // =====================================
+    // Download Image
+    // =====================================
+
+    console.time("📥 Image Download");
+
+    console.log("Downloading image from Cloudinary...");
     const image = await downloadImage(imageUrl);
 
-    // Build AI prompt
+    console.timeEnd("📥 Image Download");
+
+    console.log("✅ Image Downloaded");
+    console.log(`MIME Type : ${image.mimeType}`);
+    console.log(`Base64 Size : ${Math.round(image.data.length / 1024)} KB`);
+
+    // =====================================
+    // Build Prompt
+    // =====================================
+
+    console.time("📝 Prompt Generation");
+
+    console.log("Building AI prompt...");
     const prompt = buildRoomAnalysisPrompt();
 
-    // Send request to Gemini
+    console.timeEnd("📝 Prompt Generation");
+
+    console.log(
+      `Prompt Length : ${prompt.length} characters`
+    );
+
+    // =====================================
+    // Gemini Request
+    // =====================================
+
+    console.log("----------------------------------------");
+    console.log("🚀 Sending Request To Gemini...");
+    console.log("----------------------------------------");
+
+    console.time("🧠 Gemini Processing");
+
     const response = await ai.models.generateContent({
       model: process.env.GOOGLE_AI_MODEL,
 
       contents: [
         {
           role: "user",
+
           parts: [
             {
               text: prompt,
@@ -34,23 +72,61 @@ export const analyzeRoom = async (imageUrl) => {
       ],
     });
 
+    console.timeEnd("🧠 Gemini Processing");
+
+    console.log("✅ Gemini Response Received");
+
+    // =====================================
+    // Extract Response
+    // =====================================
+
+    console.time("📄 Extract Response");
+
     const text =
       response.text ||
       response.candidates?.[0]?.content?.parts?.[0]?.text ||
       "";
 
+    console.timeEnd("📄 Extract Response");
+
     if (!text) {
       throw new Error("Gemini returned an empty response.");
     }
 
-    return parseAIResponse(text);
+    console.log(
+      `Response Length : ${text.length} characters`
+    );
+
+    // =====================================
+    // Parse JSON
+    // =====================================
+
+    console.time("📦 JSON Parsing");
+
+    const parsedResponse = parseAIResponse(text);
+
+    console.timeEnd("📦 JSON Parsing");
+
+    console.log("✅ JSON Parsed Successfully");
+
+    console.log("========================================");
+    console.log("🎉 AI Analysis Finished");
+    console.log("========================================\n");
+
+    return parsedResponse;
 
   } catch (error) {
 
-    console.error("Gemini Error");
-    console.error(error);
+    console.log("========================================");
+    console.error("❌ Gemini Analysis Failed");
+    console.log("========================================");
+
+    console.error("Message :", error.message);
+
+    if (error.stack) {
+      console.error(error.stack);
+    }
 
     throw error;
-
   }
 };

@@ -6,6 +6,8 @@ import {
   generateReport,
 } from "../controllers/reportController.js";
 
+import { downloadReportPDF } from "../controllers/pdfController.js";
+
 const router = express.Router();
 
 // ======================================================
@@ -19,5 +21,7 @@ router.post(
   protect,
   generateReport
 );
+
+router.get("/pdf/:roomId", protect, downloadReportPDF);
 
 export default router;
