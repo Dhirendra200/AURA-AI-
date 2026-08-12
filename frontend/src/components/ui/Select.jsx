@@ -24,7 +24,7 @@ const Select = forwardRef(
         {label && (
           <label
             htmlFor={name}
-            className="mb-2 block text-sm font-medium text-gray-200"
+            className="mb-2 block text-sm font-medium text-gray-700"
           >
             {label}
 
@@ -44,11 +44,11 @@ const Select = forwardRef(
             disabled={disabled}
             defaultValue=""
             className={clsx(
-              "w-full appearance-none rounded-xl border bg-[#1A2235] px-4 py-3 pr-10 text-white outline-none transition-all duration-300",
+              "w-full appearance-none rounded-xl border bg-white px-4 py-3 pr-10 text-gray-900 outline-none transition-all duration-300",
               error
                 ? "border-red-500 focus:border-red-500"
-                : "border-gray-700 focus:border-indigo-500",
-              disabled && "cursor-not-allowed opacity-60",
+                : "border-[#EBE4D8] focus:border-[#556B42]",
+              disabled && "cursor-not-allowed opacity-60 bg-gray-50",
               className,
             )}
             {...props}
@@ -56,7 +56,7 @@ const Select = forwardRef(
             <option
               value=""
               disabled
-              className="bg-[#1A2235]"
+              className="text-gray-400"
             >
               {placeholder}
             </option>
@@ -65,7 +65,7 @@ const Select = forwardRef(
               <option
                 key={option.value}
                 value={option.value}
-                className="bg-[#1A2235]"
+                className="text-gray-900 bg-white"
               >
                 {option.label}
               </option>
@@ -76,7 +76,7 @@ const Select = forwardRef(
 
           <ChevronDown
             size={18}
-            className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-gray-400"
+            className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-gray-500"
           />
         </div>
 
@@ -94,4 +94,4 @@ const Select = forwardRef(
 
 Select.displayName = "Select";
 
-export default Select;
+export default Select;

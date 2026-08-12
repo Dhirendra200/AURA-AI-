@@ -29,6 +29,21 @@ const userSchema = new mongoose.Schema(
       default: "",
     },
 
+    avatarUrl: {
+      type: String,
+      default: "",
+    },
+
+    phone: {
+      type: String,
+      default: "",
+    },
+
+    location: {
+      type: String,
+      default: "",
+    },
+
     role: {
       type: String,
       enum: ["user", "admin"],

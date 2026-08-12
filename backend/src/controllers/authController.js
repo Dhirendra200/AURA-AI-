@@ -154,10 +154,57 @@ export const loginUser = asyncHandler(async (req, res) => {
 // ======================================================
 
 export const getProfile = asyncHandler(async (req, res) => {
-
   return res.status(200).json({
     success: true,
     user: req.user,
   });
+});
 
+
+// ======================================================
+// @desc    Update Logged-in User Profile
+// @route   PUT /api/auth/profile
+// @access  Private
+// ======================================================
+
+export const updateProfile = asyncHandler(async (req, res) => {
+  const user = await User.findById(req.user._id);
+
+  if (!user) {
+    res.status(404);
+    throw new Error("User not found.");
+  }
+
+  const { fullName, phone, location, avatarUrl, preferences } = req.body;
+
+  if (fullName) user.fullName = fullName.trim();
+  if (phone !== undefined) user.phone = phone;
+  if (location !== undefined) user.location = location;
+  if (avatarUrl !== undefined) {
+    user.avatarUrl = avatarUrl;
+    user.profileImage = avatarUrl;
+  }
+  if (preferences) {
+    user.preferences = {
+      ...user.preferences,
+      ...preferences,
+    };
+  }
+
+  const updatedUser = await user.save();
+
+  return res.status(200).json({
+    success: true,
+    message: "Profile updated successfully.",
+    user: {
+      id: updatedUser._id,
+      _id: updatedUser._id,
+      fullName: updatedUser.fullName,
+      email: updatedUser.email,
+      phone: updatedUser.phone,
+      location: updatedUser.location,
+      avatarUrl: updatedUser.avatarUrl,
+      preferences: updatedUser.preferences,
+    },
+  });
 });

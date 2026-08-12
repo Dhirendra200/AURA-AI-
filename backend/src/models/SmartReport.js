@@ -59,6 +59,11 @@ const smartReportSchema = new mongoose.Schema(
       max: 100,
     },
 
+    improvedImageUrl: {
+      type: String,
+      default: "",
+    },
+
     generatedAt: {
       type: Date,
       default: Date.now,

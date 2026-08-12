@@ -26,10 +26,10 @@ export const buildReport = async (roomId) => {
         throw new Error("AI analysis not found for this room. Please run AI Analysis first.");
     }
 
-    // Auto-generate harmony report if it hasn't been manually checked yet
+    // Auto-generate or sync harmony report with AI analysis
     let harmony = await HarmonyReport.findOne({ room: roomId });
+    const harmonyResult = calculateHarmony(analysis, room);
     if (!harmony) {
-        const harmonyResult = calculateHarmony(analysis);
         harmony = await HarmonyReport.create({
             room: room._id,
             overallScore: harmonyResult.overallScore,
@@ -37,6 +37,12 @@ export const buildReport = async (roomId) => {
             strengths: harmonyResult.strengths,
             improvements: harmonyResult.improvements,
         });
+    } else {
+        harmony.overallScore = harmonyResult.overallScore;
+        harmony.scores = harmonyResult.scores;
+        harmony.strengths = harmonyResult.strengths;
+        harmony.improvements = harmonyResult.improvements;
+        await harmony.save();
     }
 
     const budget = getBudgetCategory(project.budget);

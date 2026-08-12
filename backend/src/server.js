@@ -12,6 +12,7 @@ import { initializeSocket } from "./socket/socketServer.js";
 import User from "./models/User.js";
 import Project from "./models/Project.js";
 
+
 // ======================================================
 // Validate Environment Variables
 // ======================================================
@@ -35,6 +36,9 @@ const server = http.createServer(app);
 // ======================================================
 
 initializeSocket(server);
+
+// AI routes are handled by aiRoutes.js mounted in app.js at /api/ai
+// No inline handler needed here — having both causes route conflicts.
 
 // ======================================================
 // Start Server

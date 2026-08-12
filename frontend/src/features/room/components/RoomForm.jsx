@@ -79,21 +79,15 @@ const RoomForm = ({
   const onSubmit = async (data) => {
     const payload = {
       projectId,
-
       roomName: data.roomName,
-
       roomType: data.roomType,
-
       direction: data.direction,
-
       dimensions: {
         length: Number(data.length),
         width: Number(data.width),
         height: Number(data.height),
       },
-
       windows: Number(data.windows),
-
       doors: Number(data.doors),
     };
 
@@ -118,7 +112,13 @@ const RoomForm = ({
         );
       }
 
-      navigate(`/rooms/${response._id}`);
+      // Fixed: Redirecting to the correct project rooms list or upload page (resolving 404 error)
+      const targetRoomId = response?._id || response?.room?._id;
+      if (targetRoomId) {
+        navigate(`/projects/${projectId}/rooms/${targetRoomId}/upload`);
+      } else {
+        navigate(`/projects/${projectId}/rooms`);
+      }
     } catch (error) {
       toast.error(
         error.response?.data?.message ||
@@ -158,23 +158,30 @@ const RoomForm = ({
 
         <Input
           type="number"
-          label="Length"
+          label="Length (ft)"
+          placeholder="e.g. 12"
           {...register("length")}
         />
 
         <Input
           type="number"
-          label="Width"
+          label="Width (ft)"
+          placeholder="e.g. 10"
           {...register("width")}
         />
 
         <Input
           type="number"
-          label="Height"
+          label="Height (ft)"
+          placeholder="e.g. 9"
           {...register("height")}
         />
 
       </div>
+
+      <p className="-mt-4 text-xs text-gray-400">
+        Enter dimensions in <strong>feet</strong> (standard room dimension unit).
+      </p>
 
       <div className="grid gap-6 md:grid-cols-2">
 
@@ -195,6 +202,7 @@ const RoomForm = ({
       <Button
         type="submit"
         loading={loading}
+        className="bg-[#556B42] hover:bg-[#4A5D34] text-white focus:ring-[#556B42]"
       >
         {mode === "edit"
           ? "Update Room"

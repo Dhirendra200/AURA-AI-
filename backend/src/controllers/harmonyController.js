@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import Room from "../models/Room.js";
 import Analysis from "../models/Analysis.js";
 import HarmonyReport from "../models/HarmonyReport.js";
@@ -13,8 +14,12 @@ import { calculateHarmony } from "../services/harmony/harmonyCalculator.js";
 // ======================================================
 
 export const generateHarmonyReport = asyncHandler(async (req, res) => {
-
   const { roomId } = req.params;
+
+  if (!roomId || !mongoose.Types.ObjectId.isValid(roomId)) {
+    res.status(400);
+    throw new Error("Valid Room ID is required.");
+  }
 
   // =====================================
   // Find Room
@@ -44,7 +49,7 @@ export const generateHarmonyReport = asyncHandler(async (req, res) => {
   // Calculate Harmony
   // =====================================
 
-  const harmonyResult = calculateHarmony(analysis);
+  const harmonyResult = calculateHarmony(analysis, room);
 
   // =====================================
   // Create / Update Harmony Report

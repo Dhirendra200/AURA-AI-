@@ -15,6 +15,7 @@ import lightingRoutes from "./routes/lightingRoutes.js";
 import reportRoutes from "./routes/reportRoutes.js";
 import pdfRoutes from "./routes/pdfRoutes.js";
 import errorHandler from "./middleware/errorHandler.js";
+import aiRoutes from "./routes/aiRoutes.js";
 
 import chatRoutes from "./routes/chatRoutes.js";
 const app = express();
@@ -34,6 +35,7 @@ app.use("/api/vastu", vastuRoutes);
 app.use("/api/colors", colorRoutes);
 app.use("/api/lighting", lightingRoutes);
 app.use("/api/report", reportRoutes);
+app.use("/api/ai", aiRoutes);
 
 
 app.use("/api/pdf", pdfRoutes);

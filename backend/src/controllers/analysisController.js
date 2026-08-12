@@ -1,17 +1,29 @@
+import mongoose from "mongoose";
 import Room from "../models/Room.js";
 import Project from "../models/Project.js";
 import Analysis from "../models/Analysis.js";
+import HarmonyReport from "../models/HarmonyReport.js";
 
 import { analyzeRoom } from "../services/ai/analysisService.js";
+import { calculateHarmony } from "../services/harmony/harmonyCalculator.js";
 import { getIO } from "../socket/socketServer.js";
 
 export const analyzeRoomImage = async (req, res) => {
   try {
+    const { roomId } = req.params;
+
+    if (!roomId || !mongoose.Types.ObjectId.isValid(roomId)) {
+      return res.status(400).json({
+        success: false,
+        message: "Valid Room ID is required",
+      });
+    }
+
     // =====================================
     // Find Room
     // =====================================
 
-    const room = await Room.findById(req.params.roomId);
+    const room = await Room.findById(roomId);
 
     if (!room) {
       return res.status(404).json({
@@ -77,7 +89,7 @@ export const analyzeRoomImage = async (req, res) => {
     // Gemini AI Analysis
     // =====================================
 
-    const aiResult = await analyzeRoom(imageUrl);
+    const aiResult = await analyzeRoom(imageUrl, { room, project });
 
     // =====================================
     // Save Analysis
@@ -95,6 +107,28 @@ export const analyzeRoomImage = async (req, res) => {
     } else {
       Object.assign(analysis, aiResult);
       await analysis.save();
+    }
+
+    // =====================================
+    // Sync Harmony Report
+    // =====================================
+
+    const harmonyResult = calculateHarmony(analysis, room);
+    let harmony = await HarmonyReport.findOne({ room: room._id });
+    if (!harmony) {
+      await HarmonyReport.create({
+        room: room._id,
+        overallScore: harmonyResult.overallScore,
+        scores: harmonyResult.scores,
+        strengths: harmonyResult.strengths,
+        improvements: harmonyResult.improvements,
+      });
+    } else {
+      harmony.overallScore = harmonyResult.overallScore;
+      harmony.scores = harmonyResult.scores;
+      harmony.strengths = harmonyResult.strengths;
+      harmony.improvements = harmonyResult.improvements;
+      await harmony.save();
     }
 
     // =====================================

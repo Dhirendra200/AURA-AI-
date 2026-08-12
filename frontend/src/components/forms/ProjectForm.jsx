@@ -43,7 +43,7 @@ const ProjectForm = ({ initialData = {}, onSubmit, isEdit = false }) => {
         {/* Budget */}
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-2">
-            Budget ($) *
+            Budget (₹) *
           </label>
           <input
             type="number"
@@ -52,7 +52,7 @@ const ProjectForm = ({ initialData = {}, onSubmit, isEdit = false }) => {
             min="1"
             value={formData.budget}
             onChange={handleChange}
-            placeholder="e.g., 15000"
+            placeholder="e.g., 500000"
             className="w-full px-4 py-3 bg-white border border-[#EBE4D8] rounded-xl text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#556B42]/50 focus:border-[#556B42]"
           />
         </div>

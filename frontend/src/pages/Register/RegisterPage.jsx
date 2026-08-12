@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Mail, Lock, Eye, EyeOff, User } from "lucide-react";
 import { useNavigate, Link } from "react-router-dom";
+import api from "../../api/axios";
 import registerbgImg from "../../assets/images/registerbg.jpg"; // Ensure you have a background image for the register page
 
 const Card = ({ children }) => {
@@ -14,31 +15,16 @@ const Card = ({ children }) => {
 const AuthHeader = ({ title, subtitle }) => {
   return (
     <>
-      <div className="flex items-center gap-3 mb-12">
-        <svg
-          width="40"
-          height="40"
-          viewBox="0 0 40 40"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path
-            d="M20 5C20 5 12 15 12 22C12 26.4183 15.5817 30 20 30C24.4183 30 28 26.4183 28 22C28 15 20 5 20 5Z"
-            stroke="#B8945A"
-            strokeWidth="1.5"
-          />
-          <path
-            d="M12 22C12 22 5 20 5 15C5 10 12 10 12 10C12 10 12 15 12 22Z"
-            stroke="#B8945A"
-            strokeWidth="1.5"
-          />
-          <path
-            d="M28 22C28 22 35 20 35 15C35 10 28 10 28 10C28 10 28 15 28 22Z"
-            stroke="#B8945A"
-            strokeWidth="1.5"
-          />
-        </svg>
-        <h1 className="text-3xl tracking-widest font-serif text-black">AURA</h1>
+      {/* Logo */}
+      <div className="flex items-center gap-3 mb-10">
+        <img
+          src="/logo.png"
+          alt="AURA Logo"
+          className="h-10 w-10 object-contain"
+        />
+        <span className="text-2xl font-serif tracking-widest text-black">
+          AURA
+        </span>
       </div>
       <h2 className="text-4xl font-serif text-black mb-3">{title}</h2>
       <p className="text-gray-500 mb-8">{subtitle}</p>
@@ -58,23 +44,10 @@ const RegisterForm = () => {
     e.preventDefault();
     setErrorMsg("");
     try {
-      const res = await fetch("http://localhost:5000/api/auth/register", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ fullName, email, password }),
-      });
-      const d = await res.json();
-
-      if (res.ok) {
-        // Fast redirect to login page without triggering loading states
-        nav("/login");
-      } else {
-        setErrorMsg(d.message || "Registration failed");
-      }
+      await api.post("/auth/register", { fullName, email, password });
+      nav("/login");
     } catch (err) {
-      setErrorMsg(err.message || "Something went wrong");
+      setErrorMsg(err.response?.data?.message || err.message || "Registration failed");
     }
   };
 

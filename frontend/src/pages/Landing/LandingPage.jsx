@@ -9,42 +9,19 @@ const LandingPage = () => {
     <div className="min-h-screen bg-[#FDFBF7] text-gray-800 font-sans selection:bg-[#556B42] selection:text-white">
       {/* ================= HEADER / NAVBAR ================= */}
       <header className="sticky top-0 z-50 bg-[#FDFBF7]/90 backdrop-blur-md border-b border-[#EBE4D8] px-8 lg:px-16 h-24 flex items-center justify-between">
-        {/* Brand Logo */}
+        {/* Logo */}
         <div
           className="flex items-center gap-3 cursor-pointer"
           onClick={() => navigate("/")}
         >
-          <svg
-            width="40"
-            height="40"
-            viewBox="0 0 40 40"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path
-              d="M20 5C20 5 12 15 12 22C12 26.4183 15.5817 30 20 30C24.4183 30 28 26.4183 28 22C28 15 20 5 20 5Z"
-              stroke="#B8945A"
-              strokeWidth="1.5"
-            />
-            <path
-              d="M12 22C12 22 5 20 5 15C5 10 12 10 12 10C12 10 12 15 12 22Z"
-              stroke="#B8945A"
-              strokeWidth="1.5"
-            />
-            <path
-              d="M28 22C28 22 35 20 35 15C35 10 28 10 28 10C28 10 28 15 28 22Z"
-              stroke="#B8945A"
-              strokeWidth="1.5"
-            />
-          </svg>
-          <div>
-            <h1 className="text-2xl font-serif tracking-widest text-black">
-              AURA
-            </h1>
-            <p className="text-[10px] uppercase tracking-wider text-gray-500 font-medium">
-              AI Interior & Vastu Planner
-            </p>
-          </div>
+          <img
+            src="/logo.png"
+            alt="AURA Logo"
+            className="h-10 w-10 object-contain"
+          />
+          <span className="text-2xl font-serif tracking-widest text-black">
+            AURA
+          </span>
         </div>
 
         {/* Navigation Links (Removed Pricing) */}

@@ -11,7 +11,7 @@ export const formatReport = (report) => {
             report.project?.interiorStyle ?? "N/A",
 
         harmonyScore: 
-            report.harmony?.overallScore ?? 0,
+            report.analysis?.harmonyScore ?? report.harmony?.overallScore ?? 0,
 
         summary: 
             report.analysis?.aiSummary ?? "No summary available.",

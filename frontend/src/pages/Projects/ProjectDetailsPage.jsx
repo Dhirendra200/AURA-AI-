@@ -7,12 +7,9 @@ import {
 } from "lucide-react";
 
 import DashboardLayout from "../../layouts/DashboardLayout";
-
 import Loader from "../../components/ui/Loader";
 import EmptyState from "../../components/ui/EmptyState";
-
 import useProjects from "../../features/project/hooks/useProjects";
-
 import ProjectHeader from "../../features/project/components/ProjectHeader";
 import ProjectInfoCard from "../../features/project/components/ProjectInfoCard";
 import ProjectQuickActions from "../../features/project/components/ProjectQuickActions";
@@ -20,7 +17,8 @@ import ProjectQuickActions from "../../features/project/components/ProjectQuickA
 const ProjectDetailsPage = () => {
   const navigate = useNavigate();
 
-  const { projectId } = useParams();
+  // 1. Changed projectId to id (matching the standard React Router :id pattern)
+  const { id } = useParams();
 
   const {
     selectedProject,
@@ -30,15 +28,18 @@ const ProjectDetailsPage = () => {
   } = useProjects();
 
   useEffect(() => {
-    if (projectId) {
-      fetchProject(projectId);
+    if (id === "new" || id === "create") {
+      navigate("/projects/new", { replace: true });
+      return;
     }
-  }, [projectId, fetchProject]);
+    if (id) {
+      fetchProject(id);
+    }
+  }, [id, fetchProject, navigate]);
 
   // ===============================
   // Loading
   // ===============================
-
   if (loading) {
     return (
       <DashboardLayout>
@@ -50,7 +51,6 @@ const ProjectDetailsPage = () => {
   // ===============================
   // Error
   // ===============================
-
   if (error) {
     return (
       <DashboardLayout>
@@ -68,7 +68,6 @@ const ProjectDetailsPage = () => {
   // ===============================
   // No Project
   // ===============================
-
   if (!selectedProject) {
     return (
       <DashboardLayout>
@@ -85,34 +84,20 @@ const ProjectDetailsPage = () => {
 
   return (
     <DashboardLayout>
-
       {/* Back Button */}
-
       <button
         onClick={() => navigate("/projects")}
         className="mb-6 flex items-center gap-2 text-sm font-medium text-gray-600 transition hover:text-[#556B42]"
       >
         <ArrowLeft size={18} />
-
         Back to Projects
       </button>
 
       <div className="space-y-8">
-
-        <ProjectHeader
-          project={selectedProject}
-        />
-
-        <ProjectInfoCard
-          project={selectedProject}
-        />
-
-        <ProjectQuickActions
-          project={selectedProject}
-        />
-
+        <ProjectHeader project={selectedProject} />
+        <ProjectInfoCard project={selectedProject} />
+        <ProjectQuickActions project={selectedProject} />
       </div>
-
     </DashboardLayout>
   );
 };

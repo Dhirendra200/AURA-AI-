@@ -9,8 +9,13 @@ export const saveReport = async (report) => {
         room: report.room._id
     });
 
+    const scoreToSave = report.analysis?.harmonyScore ?? report.harmony?.overallScore ?? 0;
+    const improvedUrlToSave = report.improvedImageUrl || report.analysis?.improvedImageUrl || "";
+
     if (existing) {
         Object.assign(existing, report);
+        existing.overallScore = scoreToSave;
+        if (improvedUrlToSave) existing.improvedImageUrl = improvedUrlToSave;
         await existing.save();
         return existing;
     }
@@ -25,6 +30,7 @@ export const saveReport = async (report) => {
         lighting: report.lighting,
         vastu: report.vastu,
         summary: report.summary,
-        overallScore: report.harmony?.overallScore ?? 0
+        overallScore: scoreToSave,
+        improvedImageUrl: improvedUrlToSave
     });
 };

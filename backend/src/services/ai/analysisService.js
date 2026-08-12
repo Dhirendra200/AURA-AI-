@@ -5,7 +5,7 @@ import { buildRoomAnalysisPrompt } from "./promptBuilder.js";
 import { downloadImage } from "./imageService.js";
 import { parseAIResponse } from "./responseParser.js";
 
-export const analyzeRoom = async (imageUrl) => {
+export const analyzeRoom = async (imageUrl, context = {}) => {
   try {
     console.log("\n========================================");
     console.log("🤖 Starting Gemini Room Analysis");
@@ -32,8 +32,8 @@ export const analyzeRoom = async (imageUrl) => {
 
     console.time("📝 Prompt Generation");
 
-    console.log("Building AI prompt...");
-    const prompt = buildRoomAnalysisPrompt();
+    console.log("Building AI prompt with room & project context...");
+    const prompt = buildRoomAnalysisPrompt(context);
 
     console.timeEnd("📝 Prompt Generation");
 

@@ -40,6 +40,8 @@ const analysisSchema = new mongoose.Schema(
     },
 
     aiSummary: String,
+
+    idealRoomImagePrompt: String,
   },
   {
     timestamps: true,

@@ -4,6 +4,7 @@ import {
   registerUser,
   loginUser,
   getProfile,
+  updateProfile,
 } from "../controllers/authController.js";
 
 import protect from "../middleware/authMiddleware.js";
@@ -41,10 +42,10 @@ router.post(
 // Private Routes
 // ======================================================
 
-router.get(
-  "/me",
-  protect,
-  getProfile
-);
+router.get("/me", protect, getProfile);
+router.get("/profile", protect, getProfile);
+
+router.put("/me", protect, updateProfile);
+router.put("/profile", protect, updateProfile);
 
 export default router;

@@ -58,8 +58,8 @@ export const renderVisualsPage = (doc, report) => {
   const analysisPoints = ["Layout & Space Utilization", "Furniture & Decor Elements", "Colors & Textures", "Lighting & Ambiance", "Vastu Alignment"];
   let pX = 310, pY = currentY + 12;
   analysisPoints.forEach(pt => {
-    doc.fontSize(7.5).font("Helvetica-Bold").fillColor(colors.successGreen).text("✓", pX, pY);
-    doc.fontSize(7.5).font("Helvetica").fillColor(colors.textDark).text(pt, pX + 14, pY);
+    doc.circle(pX + 3, pY + 4, 2).fill(colors.successGreen);
+    doc.fontSize(7.5).font("Helvetica").fillColor(colors.textDark).text(pt, pX + 12, pY);
     pY += 12;
   });
 

@@ -3,12 +3,27 @@
 @tailwind utilities;
 
 :root {
+  /* Backgrounds */
   --bg-main: #FDFBF7;
   --bg-card: #FFFFFF;
+  --surface-light: #FFFFFF;
+
+  /* Borders */
   --border-color: #EBE4D8;
+  --border: #EBE4D8;
+  --radius-md: 0.75rem;
+
+  /* Text */
   --text-primary: #1F2937;
   --text-secondary: #4B5563;
+  --text-muted: #9CA3AF;
+
+  /* Brand */
   --accent-green: #556B42;
+  --primary: #556B42;
+
+  /* Status */
+  --error: #EF4444;
 }
 
 body {
@@ -17,4 +32,4 @@ body {
   font-family: system-ui, -apple-system, sans-serif;
   margin: 0;
   padding: 0;
-}
+}

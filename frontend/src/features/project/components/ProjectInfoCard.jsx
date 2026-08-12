@@ -1,6 +1,6 @@
 import {
   Calendar,
-  DollarSign,
+  IndianRupee,
   Home,
   Palette,
 } from "lucide-react";
@@ -20,7 +20,7 @@ const ProjectInfoCard = ({
       <div className="grid gap-6 md:grid-cols-2">
 
         <InfoItem
-          icon={DollarSign}
+          icon={IndianRupee}
           label="Budget"
           value={`₹ ${project.budget}`}
         />

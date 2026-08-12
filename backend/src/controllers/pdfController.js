@@ -1,5 +1,6 @@
 import SmartReport from "../models/SmartReport.js";
 import { createPdf } from "../services/pdf/pdfGenerator.js";
+import { generateIdealRoomImage } from "../services/ai/idealImageService.js";
 import { getIO } from "../socket/socketServer.js";
 
 export const downloadReportPDF = async (req, res) => {
@@ -24,7 +25,7 @@ export const downloadReportPDF = async (req, res) => {
     // Map items to get the actual string URL whether it's an object or a string
     const rawImages = rawImagesSource.map(img => (typeof img === "object" && img !== null ? img.url : img)).filter(Boolean);
 
-    console.log("📸 Extracted image URLs:", rawImages);
+    console.log("📸 Extracted original image URLs:", rawImages);
 
     const imageBuffers = [];
     for (const imgUrl of rawImages) {
@@ -43,17 +44,38 @@ export const downloadReportPDF = async (req, res) => {
       }
     }
 
-    console.log(`📦 Successfully downloaded ${imageBuffers.length} image(s) into buffers.`);
+    console.log(`📦 Successfully downloaded ${imageBuffers.length} original image(s) into buffers.`);
+
+    // Generate AI Improvised Room Image Buffer using AI Image Generation Service
+    let improvedImageBuffer = null;
+    let improvedImageUrl = null;
+
+    const imgResult = await generateIdealRoomImage(
+      report.analysis?.idealRoomImagePrompt,
+      {
+        room: report.room,
+        project: report.project,
+        analysis: report.analysis,
+        summary: report.summary,
+      }
+    );
+
+    if (imgResult) {
+      improvedImageBuffer = imgResult.buffer;
+      improvedImageUrl = imgResult.url;
+    }
 
     const reportData = {
       ...report.toObject(),
       roomName: report.room?.name || report.room?.roomName || "Study Room",
       projectName: report.project?.name || report.project?.projectName || "My Home Interior",
       imageBuffers: imageBuffers,
-      imageBuffer: imageBuffers[0] || null, // Safely assigned fallback buffer
+      imageBuffer: imageBuffers[0] || null, // Safely assigned original fallback buffer
+      improvedImageBuffer: improvedImageBuffer || null,
+      improvedImageUrl: improvedImageUrl || null,
     };
 
-    console.log("📄 Generating PDF Report...");
+    console.log("📄 Generating PDF Report with AI Improvised Room Visual...");
     await createPdf(reportData, res);
     console.log("✅ PDF Generated Successfully");
 

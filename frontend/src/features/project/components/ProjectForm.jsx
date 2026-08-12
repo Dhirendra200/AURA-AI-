@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import api from "../../../api/axios";
 
 const ProjectForm = ({ initialData = {}, onSubmit, loading = false }) => {
   const navigate = useNavigate();
@@ -12,12 +13,45 @@ const ProjectForm = ({ initialData = {}, onSubmit, loading = false }) => {
     description: initialData.description || "",
   });
 
+  const [isGeneratingAI, setIsGeneratingAI] = useState(false);
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({
       ...prev,
       [name]: name === "budget" || name === "roomCount" ? Number(value) : value,
     }));
+  };
+
+  const handleAIGenerateDescription = async () => {
+    const currentRoughIdea = formData.description.trim();
+    
+    if (!currentRoughIdea) {
+      alert("Please type a rough idea or notes in the description box first!");
+      return;
+    }
+
+    try {
+      setIsGeneratingAI(true);
+      const response = await api.post('/ai/generate-description', {
+        projectName: formData.projectName,
+        interiorStyle: formData.interiorStyle,
+        budget: formData.budget,
+        roomCount: formData.roomCount,
+        roughIdea: currentRoughIdea
+      });
+
+      if (response.data.success) {
+        const clamped = response.data.description.slice(0, 500);
+        setFormData((prev) => ({ ...prev, description: clamped }));
+      }
+    } catch (err) {
+      console.error("Failed to generate AI description:", err);
+      const errorMsg = err.response?.data?.message || err.message || "Unknown error";
+      alert(`Could not generate AI description: ${errorMsg}`);
+    } finally {
+      setIsGeneratingAI(false);
+    }
   };
 
   const handleSubmit = (e) => {
@@ -51,7 +85,7 @@ const ProjectForm = ({ initialData = {}, onSubmit, loading = false }) => {
         {/* Budget */}
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-2">
-            Budget ($) *
+            Budget (₹) *
           </label>
           <input
             type="number"
@@ -60,7 +94,7 @@ const ProjectForm = ({ initialData = {}, onSubmit, loading = false }) => {
             min="0"
             value={formData.budget}
             onChange={handleChange}
-            placeholder="e.g., 15000"
+            placeholder="e.g., 500000"
             className="w-full px-4 py-3 bg-white border border-[#EBE4D8] rounded-xl text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#556B42]/50 focus:border-[#556B42]"
           />
         </div>
@@ -82,7 +116,7 @@ const ProjectForm = ({ initialData = {}, onSubmit, loading = false }) => {
         </div>
       </div>
 
-      {/* Interior Style (Matched strictly to backend schema enums) */}
+      {/* Interior Style */}
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-2">
           Interior Style *
@@ -95,29 +129,39 @@ const ProjectForm = ({ initialData = {}, onSubmit, loading = false }) => {
           className="w-full px-4 py-3 bg-white border border-[#EBE4D8] rounded-xl text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#556B42]/50 focus:border-[#556B42]"
         >
           <option value="">Select an interior style</option>
-          <option value="Modern">Modern[cite: 5]</option>
-          <option value="Minimalist">Minimalist[cite: 5]</option>
-          <option value="Contemporary">Contemporary[cite: 5]</option>
-          <option value="Scandinavian">Scandinavian[cite: 5]</option>
-          <option value="Industrial">Industrial[cite: 5]</option>
-          <option value="Traditional">Traditional[cite: 5]</option>
-          <option value="Bohemian">Bohemian[cite: 5]</option>
-          <option value="Japandi">Japandi[cite: 5]</option>
+          <option value="Modern">Modern</option>
+          <option value="Minimalist">Minimalist</option>
+          <option value="Contemporary">Contemporary</option>
+          <option value="Scandinavian">Scandinavian</option>
+          <option value="Industrial">Industrial</option>
+          <option value="Traditional">Traditional</option>
+          <option value="Bohemian">Bohemian</option>
+          <option value="Japandi">Japandi</option>
         </select>
       </div>
 
-      {/* Description */}
+      {/* Description with In-Place AI Enhancer */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
-          Description
-        </label>
+        <div className="flex items-center justify-between mb-2">
+          <label className="block text-sm font-medium text-gray-700">
+            Description
+          </label>
+          <button
+            type="button"
+            onClick={handleAIGenerateDescription}
+            disabled={isGeneratingAI}
+            className="text-xs font-semibold bg-[#556B42] text-white px-3 py-1.5 rounded-lg hover:bg-[#4A5D34] transition disabled:opacity-50 flex items-center gap-1 shadow-sm cursor-pointer"
+          >
+            {isGeneratingAI ? "✨ Enhancing..." : "✨ Generate with AI"}
+          </button>
+        </div>
         <textarea
           name="description"
           rows="4"
           maxLength={500}
           value={formData.description}
           onChange={handleChange}
-          placeholder="Describe your interior design project..."
+          placeholder="Type your rough idea here (e.g., A Indian traditional, with madhubani vibe but modern) and click 'Generate with AI'..."
           className="w-full px-4 py-3 bg-white border border-[#EBE4D8] rounded-xl text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#556B42]/50 focus:border-[#556B42]"
         ></textarea>
       </div>

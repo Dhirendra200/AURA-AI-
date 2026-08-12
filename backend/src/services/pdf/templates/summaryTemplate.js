@@ -1,4 +1,4 @@
-import { renderHeader, renderFooter, colors } from "../pdfStyles.js";
+import { renderHeader, renderFooter, colors, drawRatingStars } from "../pdfStyles.js";
 
 export const renderSummaryPage = (doc, report) => {
   doc.addPage();
@@ -31,34 +31,52 @@ export const renderSummaryPage = (doc, report) => {
   const cardW = 118, cardH = 135, gap = 11;
   let startX = 45;
 
+  const score = report.overallScore || report.harmonyScore || 71;
+  const scoreLabel = score >= 80 ? "Excellent" : score >= 60 ? "Good" : "Needs Work";
+
   // Card 1: Harmony Score
   doc.roundedRect(startX, currentY, cardW, cardH, 8).fillAndStroke(colors.cardBackground, colors.cardBorder);
-  doc.fontSize(10).font("Helvetica-Bold").fillColor(colors.textDark).text("Harmony Score", startX, currentY + 14, { align: "center", width: cardW });
-  doc.fontSize(22).font("Helvetica-Bold").fillColor(colors.primaryDark).text(`${report.overallScore || 71}/100`, startX, currentY + 48, { align: "center", width: cardW });
-  doc.fontSize(9).font("Helvetica-Bold").fillColor(colors.successGreen).text("Excellent", startX, currentY + 80, { align: "center", width: cardW });
-  doc.fontSize(7.5).font("Helvetica").fillColor(colors.textMuted).text("Great balance and harmony.", startX, currentY + 100, { align: "center", width: cardW - 15 });
+  doc.fontSize(10).font("Helvetica-Bold").fillColor(colors.textDark).text("Harmony Score", startX, currentY + 15, { align: "center", width: cardW });
+  doc.fontSize(22).font("Helvetica-Bold").fillColor(colors.primaryDark).text(`${score}/100`, startX, currentY + 44, { align: "center", width: cardW });
+  doc.fontSize(9).font("Helvetica-Bold").fillColor(colors.successGreen).text(scoreLabel, startX, currentY + 74, { align: "center", width: cardW });
+  doc.fontSize(7.5).font("Helvetica").fillColor(colors.textMuted).text("Great balance and harmony.", startX, currentY + 98, { align: "center", width: cardW - 15 });
 
   // Card 2: Interior Style
   startX += cardW + gap;
   doc.roundedRect(startX, currentY, cardW, cardH, 8).fillAndStroke(colors.cardBackground, colors.cardBorder);
-  doc.fontSize(10).font("Helvetica-Bold").fillColor(colors.textDark).text("Interior Style", startX, currentY + 14, { align: "center", width: cardW });
-  doc.fontSize(13).font("Helvetica-Bold").fillColor(colors.primaryDark).text(report.interiorStyle || "Modern Ethnic", startX, currentY + 52, { align: "center", width: cardW });
-  doc.fontSize(7.5).font("Helvetica").fillColor(colors.textMuted).text("Blend of modern functionality & tradition.", startX, currentY + 85, { align: "center", width: cardW - 15 });
+  doc.fontSize(10).font("Helvetica-Bold").fillColor(colors.textDark).text("Interior Style", startX, currentY + 15, { align: "center", width: cardW });
+  doc.fontSize(12).font("Helvetica-Bold").fillColor(colors.primaryDark).text(report.interiorStyle || report.project?.interiorStyle || "Modern Ethnic", startX, currentY + 44, { align: "center", width: cardW - 10 });
+  doc.fontSize(7.5).font("Helvetica").fillColor(colors.textMuted).text("Blend of modern functionality & tradition.", startX, currentY + 98, { align: "center", width: cardW - 15 });
 
   // Card 3: Estimated Budget
   startX += cardW + gap;
   doc.roundedRect(startX, currentY, cardW, cardH, 8).fillAndStroke(colors.cardBackground, colors.cardBorder);
-  doc.fontSize(10).font("Helvetica-Bold").fillColor(colors.textDark).text("Estimated Budget", startX, currentY + 14, { align: "center", width: cardW });
-  doc.fontSize(12).font("Helvetica-Bold").fillColor(colors.successGreen).text(report.budgetRange || "₹ 1,20,000 –\n₹ 1,50,000", startX, currentY + 48, { align: "center", width: cardW, lineGap: 2 });
-  doc.fontSize(7.5).font("Helvetica").fillColor(colors.textMuted).text("Recommended range for enhancements.", startX, currentY + 95, { align: "center", width: cardW - 15 });
+  doc.fontSize(10).font("Helvetica-Bold").fillColor(colors.textDark).text("Estimated Budget", startX, currentY + 15, { align: "center", width: cardW });
+  
+  // Format budget cleanly using ASCII characters to prevent PDFKit font encoding corruption
+  let budgetText = "Rs. 1,20,000 -\n1,50,000";
+  if (report.budgetRange) {
+    budgetText = report.budgetRange.replace(/₹/g, "Rs. ");
+  } else if (report.project?.budget || report.budget) {
+    const bVal = Number(report.project?.budget || report.budget);
+    if (bVal > 0) {
+      budgetText = `Rs. ${bVal.toLocaleString('en-IN')}`;
+    }
+  }
+  
+  doc.fontSize(11).font("Helvetica-Bold").fillColor(colors.successGreen).text(budgetText, startX + 5, currentY + 44, { align: "center", width: cardW - 10, lineGap: 2 });
+  doc.fontSize(7.5).font("Helvetica").fillColor(colors.textMuted).text("Recommended range for enhancements.", startX, currentY + 98, { align: "center", width: cardW - 15 });
 
   // Card 4: Overall Rating
   startX += cardW + gap;
   doc.roundedRect(startX, currentY, cardW, cardH, 8).fillAndStroke(colors.cardBackground, colors.cardBorder);
-  doc.fontSize(10).font("Helvetica-Bold").fillColor(colors.textDark).text("Overall Rating", startX, currentY + 14, { align: "center", width: cardW });
-  doc.fontSize(16).font("Helvetica-Bold").fillColor(colors.accentGold).text("★ ★ ★ ★ ✬", startX, currentY + 42, { align: "center", width: cardW });
+  doc.fontSize(10).font("Helvetica-Bold").fillColor(colors.textDark).text("Overall Rating", startX, currentY + 15, { align: "center", width: cardW });
+  
+  // Render golden vector stars cleanly (5 stars, 4.5 filled)
+  drawRatingStars(doc, startX + 29, currentY + 44, 4.5);
+  
   doc.fontSize(12).font("Helvetica-Bold").fillColor(colors.textDark).text("4.5 / 5", startX, currentY + 68, { align: "center", width: cardW });
-  doc.fontSize(7.5).font("Helvetica").fillColor(colors.textMuted).text("Well designed space.", startX, currentY + 95, { align: "center", width: cardW - 15 });
+  doc.fontSize(7.5).font("Helvetica").fillColor(colors.textMuted).text("Well designed space.", startX, currentY + 98, { align: "center", width: cardW - 15 });
 
   currentY += 155;
   doc.roundedRect(45, currentY, 505, 175, 10).fillAndStroke(colors.cardBackground, colors.cardBorder);

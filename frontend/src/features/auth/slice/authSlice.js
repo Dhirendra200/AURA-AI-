@@ -9,8 +9,8 @@ const token = localStorage.getItem("token");
 const initialState = {
   user: null,
   token,
-  isAuthenticated: false,
-  loading: false,
+  isAuthenticated: !!token,
+  loading: !!token,
   error: null,
 };
 
@@ -45,10 +45,10 @@ const authSlice = createSlice({
       state.isAuthenticated = true;
       state.error = null;
 
-      localStorage.setItem(
-        "token",
-        action.payload.token,
-      );
+      localStorage.setItem("token", action.payload.token);
+      if (action.payload.user) {
+        localStorage.setItem("user", JSON.stringify(action.payload.user));
+      }
     },
 
     // ==========================
@@ -58,6 +58,10 @@ const authSlice = createSlice({
     setUser: (state, action) => {
       state.user = action.payload;
       state.isAuthenticated = true;
+      state.loading = false;
+      if (action.payload) {
+        localStorage.setItem("user", JSON.stringify(action.payload));
+      }
     },
 
     // ==========================
@@ -90,6 +94,7 @@ const authSlice = createSlice({
       state.error = null;
 
       localStorage.removeItem("token");
+      localStorage.removeItem("user");
     },
   },
 });

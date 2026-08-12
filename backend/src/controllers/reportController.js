@@ -1,40 +1,41 @@
 import { buildReport } from "../services/report/reportBuilder.js";
 import { formatReport } from "../services/report/reportFormatter.js";
 import { saveReport } from "../services/report/reportGenerator.js";
+import { generateIdealRoomImage } from "../services/ai/idealImageService.js";
 import { getIO } from "../socket/socketServer.js";
 
 export const generateReport = async (req, res) => {
   try {
-    // =====================================
-    // Get Room ID
-    // =====================================
-
     const { roomId } = req.params;
-
-    // =====================================
-    // Build Report
-    // =====================================
 
     const report = await buildReport(roomId);
 
-    // =====================================
-    // Format Report
-    // =====================================
-
     const formattedReport = formatReport(report);
 
-    // =====================================
-    // Save Report
-    // =====================================
+    // Generate AI Improvised Room Visual URL
+    let improvedImageUrl = "";
+    try {
+      const imgResult = await generateIdealRoomImage(
+        report.analysis?.idealRoomImagePrompt,
+        {
+          room: report.room,
+          project: report.project,
+          analysis: report.analysis,
+          summary: report.summary,
+        }
+      );
+      if (imgResult?.url) {
+        improvedImageUrl = imgResult.url;
+      }
+    } catch (e) {
+      console.error("AI Image Generation Error:", e.message);
+    }
 
     const savedReport = await saveReport({
       ...report,
       ...formattedReport,
+      improvedImageUrl: improvedImageUrl || report.analysis?.improvedImageUrl || "",
     });
-
-    // =====================================
-    // Socket Event
-    // =====================================
 
     const io = getIO();
 
@@ -49,10 +50,6 @@ export const generateReport = async (req, res) => {
 
     console.log("📄 Smart Report Generated");
 
-    // =====================================
-    // Response
-    // =====================================
-
     return res.status(200).json({
       success: true,
       message: "Smart report generated successfully.",
@@ -61,12 +58,7 @@ export const generateReport = async (req, res) => {
 
   } catch (error) {
 
-    console.error("Report Generation Error");
-    console.error(error);
-
-    // =====================================
-    // Socket Failure Event
-    // =====================================
+    console.error("Report Generation Error", error);
 
     const io = getIO();
 

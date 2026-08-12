@@ -2,6 +2,7 @@ import DashboardLayout from "../../layouts/DashboardLayout";
 import ProjectForm from "../../features/project/components/ProjectForm";
 import useProjects from "../../features/project/hooks/useProjects";
 import { useNavigate } from "react-router-dom";
+import toast from "react-hot-toast";
 
 const CreateProjectPage = () => {
   const navigate = useNavigate();
@@ -10,9 +11,12 @@ const CreateProjectPage = () => {
   const handleFormSubmit = async (formData) => {
     try {
       await createProject(formData);
-      navigate("/projects");
+      toast.success("Project is successfully created ! Go to dashboard");
+      navigate("/dashboard");
     } catch (err) {
       console.error("Failed to create project:", err);
+      const errorMsg = err?.response?.data?.message || err?.message || "An error occurred";
+      toast.error(errorMsg);
     }
   };
 

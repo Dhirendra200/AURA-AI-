@@ -42,5 +42,43 @@ export const renderFooter = (doc, pageNumber) => {
 };
 
 function reportDateString(meta) {
-  return meta?.createdAt ? new Date(meta.createdAt).toLocaleDateString('en-US', { day: '2-digit', month: 'short', year: 'numeric' }) : "06 May 2025";
+  return meta?.createdAt ? new Date(meta.createdAt).toLocaleDateString('en-US', { day: '2-digit', month: 'short', year: 'numeric' }) : new Date().toLocaleDateString('en-US', { day: '2-digit', month: 'short', year: 'numeric' });
 }
+
+// Vector Star drawing helper for PDFKit
+export const drawStar = (doc, cx, cy, spikes = 5, outerRadius = 5.5, innerRadius = 2.5, color = "#D4AF37") => {
+  let rot = (Math.PI / 2) * 3;
+  let x = cx;
+  let y = cy;
+  let step = Math.PI / spikes;
+
+  doc.save();
+  doc.moveTo(cx, cy - outerRadius);
+  for (let i = 0; i < spikes; i++) {
+    x = cx + Math.cos(rot) * outerRadius;
+    y = cy + Math.sin(rot) * outerRadius;
+    doc.lineTo(x, y);
+    rot += step;
+
+    x = cx + Math.cos(rot) * innerRadius;
+    y = cy + Math.sin(rot) * innerRadius;
+    doc.lineTo(x, y);
+    rot += step;
+  }
+  doc.lineTo(cx, cy - outerRadius);
+  doc.closePath();
+  doc.fill(color);
+  doc.restore();
+};
+
+// Render rating stars cleanly
+export const drawRatingStars = (doc, startX, startY, rating = 4.5, totalStars = 5, color = colors.accentGold) => {
+  const starGap = 15;
+  for (let i = 0; i < totalStars; i++) {
+    const cx = startX + i * starGap;
+    const isFilled = i < Math.floor(rating);
+    const isHalf = !isFilled && i < rating;
+    const starColor = isFilled || isHalf ? color : "#C4C4C4";
+    drawStar(doc, cx, startY, 5, 5.5, 2.5, starColor);
+  }
+};

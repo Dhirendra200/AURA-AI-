@@ -35,7 +35,8 @@ export const createProject = asyncHandler(async (req, res) => {
 
   projectName = projectName.trim();
 
-  description = description?.trim() || "";
+  // Clamp to schema maxlength — guards against AI-generated overflows
+  description = (description?.trim() || "").slice(0, 500);
 
   // =====================================
   // Create Project
@@ -70,7 +71,15 @@ export const createProject = asyncHandler(async (req, res) => {
 // @access  Private
 // ======================================================
 
+// ======================================================
+// @desc    Get All Projects
+// @route   GET /api/projects
+// @access  Private
+// ======================================================
+
 export const getProjects = asyncHandler(async (req, res) => {
+  // Disable caching to prevent 304 Not Modified stale data
+  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
 
   const projects = await Project.find({
     user: req.user._id,
@@ -83,7 +92,6 @@ export const getProjects = asyncHandler(async (req, res) => {
     count: projects.length,
     projects,
   });
-
 });
 
 

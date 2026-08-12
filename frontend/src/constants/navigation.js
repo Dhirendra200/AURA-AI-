@@ -27,25 +27,24 @@ export const SIDEBAR_ITEMS = [
     icon: DoorOpen,
   },
 
-  // Temporary placeholders
   {
     title: "AI Workspace",
-    path: "/dashboard",
+    path: "/ai",
     icon: Sparkles,
   },
   {
     title: "Reports",
-    path: "/dashboard",
+    path: "/reports",
     icon: FileText,
   },
   {
     title: "Profile",
-    path: "/dashboard",
+    path: "/settings",
     icon: User,
   },
   {
     title: "Settings",
-    path: "/dashboard",
+    path: "/settings",
     icon: Settings,
   },
 ];

@@ -1,16 +1,19 @@
-import React, { useState } from 'react';
-import { Mail, Lock, Eye, EyeOff } from 'lucide-react';
-import { useNavigate, Link } from 'react-router-dom';
-import { useDispatch } from 'react-redux';
-import { authStart, authSuccess, authFailure } from '../../features/auth/slice/authSlice';
-import bgImg from '../../assets/images/bg.jpg'; // Ensure you have a background image for the login page
+import React, { useState } from "react";
+import { Mail, Lock, Eye, EyeOff } from "lucide-react";
+import { useNavigate, Link } from "react-router-dom";
+import { useDispatch } from "react-redux";
+import api from "../../api/axios";
+import {
+  authStart,
+  authSuccess,
+  authFailure,
+} from "../../features/auth/slice/authSlice";
+import bgImg from "../../assets/images/bg.jpg"; // Ensure you have a background image for the login page
 
 const Card = ({ children }) => {
   return (
     <div className="flex w-full md:w-[55%] flex-col items-center justify-center p-8 lg:p-12">
-      <div className="w-full max-w-md">
-        {children}
-      </div>
+      <div className="w-full max-w-md">{children}</div>
     </div>
   );
 };
@@ -18,16 +21,21 @@ const Card = ({ children }) => {
 const AuthHeader = ({ title, subtitle }) => {
   return (
     <>
-      <div className="flex items-center gap-3 mb-12">
-        <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M20 5C20 5 12 15 12 22C12 26.4183 15.5817 30 20 30C24.4183 30 28 26.4183 28 22C28 15 20 5 20 5Z" stroke="#B8945A" strokeWidth="1.5"/>
-          <path d="M12 22C12 22 5 20 5 15C5 10 12 10 12 10C12 10 12 15 12 22Z" stroke="#B8945A" strokeWidth="1.5"/>
-          <path d="M28 22C28 22 35 20 35 15C35 10 28 10 28 10C28 10 28 15 28 22Z" stroke="#B8945A" strokeWidth="1.5"/>
-        </svg>
-        <h1 className="text-3xl tracking-widest font-serif text-black">AURA</h1>
+      {/* Logo */}
+      <div className="flex items-center gap-3 mb-10">
+        <img
+          src="/logo.png"
+          alt="AURA Logo"
+          className="h-10 w-10 object-contain"
+        />
+        <span className="text-2xl font-serif tracking-widest text-black">
+          AURA
+        </span>
       </div>
-      <h2 className="text-4xl font-serif text-black mb-3">{title}</h2>
-      <p className="text-gray-500 mb-8">{subtitle}</p>
+      <div className="space-y-2 mb-8">
+        <h2 className="text-2xl font-serif text-gray-900">{title}</h2>
+        <p className="text-sm text-gray-500">{subtitle}</p>
+      </div>
     </>
   );
 };
@@ -36,30 +44,19 @@ const LoginForm = () => {
   const nav = useNavigate();
   const dp = useDispatch();
   const [sP, setSP] = useState(false);
-  const [em, setEm] = useState('');
-  const [pw, setPw] = useState('');
+  const [em, setEm] = useState("");
+  const [pw, setPw] = useState("");
 
   const hL = async (e) => {
     e.preventDefault();
     dp(authStart());
     try {
-      const res = await fetch("http://localhost:5000/api/auth/login", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ email: em, password: pw }),
-      });
-      const d = await res.json();
-      
-      if (res.ok) {
-        dp(authSuccess({ user: d.user, token: d.token }));
-        nav('/dashboard');
-      } else {
-        dp(authFailure(d.message || "Login failed"));
-      }
+      const res = await api.post("/auth/login", { email: em, password: pw });
+      const d = res.data;
+      dp(authSuccess({ user: d.user, token: d.token }));
+      nav("/dashboard");
     } catch (err) {
-      dp(authFailure(err.message));
+      dp(authFailure(err.response?.data?.message || err.message || "Login failed"));
     }
   };
 
@@ -101,10 +98,15 @@ const LoginForm = () => {
         </div>
         <div className="flex items-center justify-between text-sm">
           <label className="flex items-center gap-2 cursor-pointer">
-            <input type="checkbox" className="w-4 h-4 rounded border-gray-300 text-[#556B42] focus:ring-[#556B42]" />
+            <input
+              type="checkbox"
+              className="w-4 h-4 rounded border-gray-300 text-[#556B42] focus:ring-[#556B42]"
+            />
             <span className="text-gray-700">Remember me</span>
           </label>
-          <a href="#" className="text-[#556B42] hover:underline font-medium">Forgot Password?</a>
+          <a href="#" className="text-[#556B42] hover:underline font-medium">
+            Forgot Password?
+          </a>
         </div>
         <button
           type="submit"
@@ -122,17 +124,37 @@ const LoginForm = () => {
         </div>
       </div>
       <div className="grid grid-cols-2 gap-4">
-        <button type="button" className="flex items-center justify-center gap-2 py-3 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors">
-          <img src="https://www.svgrepo.com/show/475656/google-color.svg" alt="Google" className="h-5 w-5" />
+        <button
+          type="button"
+          className="flex items-center justify-center gap-2 py-3 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors"
+        >
+          <img
+            src="https://www.svgrepo.com/show/475656/google-color.svg"
+            alt="Google"
+            className="h-5 w-5"
+          />
           <span className="text-gray-700 font-medium">Google</span>
         </button>
-        <button type="button" className="flex items-center justify-center gap-2 py-3 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors">
-          <img src="https://www.svgrepo.com/show/475633/apple-color.svg" alt="Apple" className="h-5 w-5 mb-0.5" />
+        <button
+          type="button"
+          className="flex items-center justify-center gap-2 py-3 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors"
+        >
+          <img
+            src="https://www.svgrepo.com/show/475633/apple-color.svg"
+            alt="Apple"
+            className="h-5 w-5 mb-0.5"
+          />
           <span className="text-gray-700 font-medium">Apple</span>
         </button>
       </div>
       <p className="text-center mt-8 text-gray-600 text-sm">
-        Don't have an account? <Link to="/register" className="text-[#556B42] hover:underline font-medium">Sign up</Link>
+        Don't have an account?{" "}
+        <Link
+          to="/register"
+          className="text-[#556B42] hover:underline font-medium"
+        >
+          Sign up
+        </Link>
       </p>
     </>
   );
@@ -141,8 +163,10 @@ const LoginForm = () => {
 const LoginPage = () => {
   return (
     <div className="flex min-h-screen w-full bg-white font-sans text-gray-800">
-      <div className="hidden w-[45%] relative md:flex flex-col justify-center px-16 bg-cover bg-center bg-no-repeat" style={{ backgroundImage: `url(${bgImg})` }}>
-      </div>
+      <div
+        className="hidden w-[45%] relative md:flex flex-col justify-center px-16 bg-cover bg-center bg-no-repeat"
+        style={{ backgroundImage: `url(${bgImg})` }}
+      ></div>
       <Card>
         <AuthHeader
           title="Welcome Back!"

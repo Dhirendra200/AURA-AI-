@@ -1,13 +1,13 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import toast from "react-hot-toast";
 
 import DashboardLayout from "../../layouts/DashboardLayout";
-
 import Loader from "../../components/ui/Loader";
 import EmptyState from "../../components/ui/EmptyState";
 
 import useAnalysis from "../../features/analysis/hooks/useAnalysis";
+import useRooms from "../../features/room/hooks/useRooms";
 
 import AnalysisHeader from "../../features/analysis/components/AnalysisHeader";
 import HarmonyScoreCard from "../../features/analysis/components/HarmonyScoreCard";
@@ -21,28 +21,42 @@ import AISummaryCard from "../../features/analysis/components/AISummaryCard";
 
 const AnalysisPage = () => {
   const navigate = useNavigate();
+  const params = useParams();
+  const { rooms, fetchRooms } = useRooms();
 
-  const { roomId } = useParams();
+  const [targetRoomId, setTargetRoomId] = useState(params.roomId || null);
 
-  const {
-    loading,
-    error,
-    analysis,
-    runAnalysis,
-  } = useAnalysis();
+  useEffect(() => {
+    if (params.roomId) {
+      setTargetRoomId(params.roomId);
+    } else {
+      const projId = params.id || params.projectId;
+      if (projId) {
+        fetchRooms(projId);
+      }
+    }
+  }, [params.roomId, params.id, params.projectId, fetchRooms]);
+
+  useEffect(() => {
+    if (!targetRoomId && rooms && rooms.length > 0) {
+      setTargetRoomId(rooms[0]._id);
+    }
+  }, [rooms, targetRoomId]);
+
+  const { loading, error, analysis, runAnalysis } = useAnalysis();
 
   const handleAnalyze = async () => {
-    try {
-      await runAnalysis(roomId);
+    const roomIdToUse = targetRoomId || (rooms && rooms.length > 0 ? rooms[0]._id : null);
+    if (!roomIdToUse) {
+      toast.error("No room found for analysis. Please create a room first.");
+      return;
+    }
 
-      toast.success(
-        "Room analyzed successfully!",
-      );
-    } catch (error) {
-      toast.error(
-        error.response?.data?.message ||
-          "Analysis failed.",
-      );
+    try {
+      await runAnalysis(roomIdToUse);
+      toast.success("Room analyzed successfully!");
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Analysis failed.");
     }
   };
 
@@ -56,11 +70,7 @@ const AnalysisPage = () => {
 
   return (
     <DashboardLayout>
-
-      <AnalysisHeader
-        loading={loading}
-        onAnalyze={handleAnalyze}
-      />
+      <AnalysisHeader loading={loading} onAnalyze={handleAnalyze} />
 
       {error && (
         <div className="mb-8 rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-red-400">
@@ -71,64 +81,29 @@ const AnalysisPage = () => {
       {!analysis ? (
         <EmptyState
           title="No Analysis Available"
-          description="Click 'Analyze Room' to generate AI insights."
+          description="Click 'Analyze Room' to generate AI insights for your room."
           buttonText="Analyze Now"
           onAction={handleAnalyze}
         />
       ) : (
         <div className="space-y-8">
-
-          <HarmonyScoreCard
-            score={analysis.harmonyScore}
-          />
+          <HarmonyScoreCard score={analysis.harmonyScore} />
 
           <div className="grid gap-8 lg:grid-cols-2">
-
-            <ColorPalette
-              colors={analysis.colors}
-            />
-
-            <FurnitureCard
-              furniture={
-                analysis.furniture
-              }
-            />
-
-            <LightingCard
-              lighting={
-                analysis.lighting
-              }
-            />
-
-            <StrengthsCard
-              strengths={
-                analysis.strengths
-              }
-            />
-
-            <ImprovementsCard
-              improvements={
-                analysis.improvements
-              }
-            />
-
-            <VastuCard
-              recommendations={
-                analysis.vastuRecommendations
-              }
-            />
-
+            <ColorPalette colors={analysis.colors} />
+            <FurnitureCard furniture={analysis.furniture} />
+            <LightingCard lighting={analysis.lighting} />
+            <StrengthsCard strengths={analysis.strengths} />
+            <ImprovementsCard improvements={analysis.improvements} />
+            <VastuCard recommendations={analysis.vastuRecommendations} />
           </div>
 
           <AISummaryCard
-            summary={
-              analysis.aiSummary
-            }
+            summary={analysis.aiSummary}
+            idealRoomImagePrompt={analysis.idealRoomImagePrompt}
           />
-
         </div>
       )}
-
     </DashboardLayout>
   );
 };

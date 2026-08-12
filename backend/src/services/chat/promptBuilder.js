@@ -7,7 +7,7 @@ Project Style:
 ${context.project.interiorStyle}
 
 Budget:
-${context.project.budget}
+₹${context.project.budget}
 
 Room:
 ${context.analysis.roomType}
